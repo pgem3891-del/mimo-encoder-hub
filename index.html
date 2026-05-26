@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encoder Hub - Multi-Encoding Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 50%, #6d28d9 100%);
+            padding: 20px 30px;
+            box-shadow: 0 4px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .container {
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .encoder-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            background: rgba(139, 92, 246, 0.1);
+            color: #a78bfa;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: #fff;
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: rgba(30, 30, 50, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #a78bfa;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-area {
+            width: 100%;
+            height: 250px;
+            padding: 20px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 15px;
+            background: rgba(26, 26, 46, 0.8);
+            color: #e2e8f0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-area:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
+        }
+
+        .output-area {
+            width: 100%;
+            height: 250px;
+            padding: 20px;
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 15px;
+            background: rgba(26, 26, 46, 0.6);
+            color: #c4b5fd;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(139, 92, 246, 0.1);
+            color: #a78bfa;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .options-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .option-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .option-select {
+            padding: 10px 15px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            background: rgba(26, 26, 46, 0.8);
+            color: #e2e8f0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .option-select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .checkbox-label input {
+            width: 18px;
+            height: 18px;
+            accent-color: #8b5cf6;
+        }
+
+        .info-box {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #a78bfa;
+            margin-bottom: 8px;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #a78bfa;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .history-panel {
+            background: rgba(30, 30, 50, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(139, 92, 246, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .history-type {
+            font-size: 12px;
+            color: #8b5cf6;
+            font-weight: 600;
+        }
+
+        .history-preview {
+            font-size: 12px;
+            color: #94a3b8;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 1000px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔐 Encoder Hub</h1>
+        <p>Multi-Encoding Tool with Base64, URL, HTML Entities & ROT13</p>
+    </div>
+
+    <div class="container">
+        <div class="encoder-tabs">
+            <button class="tab-btn active" data-encoder="base64" onclick="setEncoder('base64')">📦 Base64</button>
+            <button class="tab-btn" data-encoder="url" onclick="setEncoder('url')">🌐 URL</button>
+            <button class="tab-btn" data-encoder="html" onclick="setEncoder('html')">📄 HTML Entities</button>
+            <button class="tab-btn" data-encoder="rot13" onclick="setEncoder('rot13')">🔄 ROT13</button>
+            <button class="tab-btn" data-encoder="hex" onclick="setEncoder('hex')">🔢 Hex</button>
+            <button class="tab-btn" data-encoder="binary" onclick="setEncoder('binary')">💾 Binary</button>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">📝 Input</div>
+                <textarea class="input-area" id="inputArea" placeholder="Enter text to encode/decode..."></textarea>
+                
+                <div class="options-row">
+                    <div class="option-group">
+                        <span class="option-label">Mode</span>
+                        <select class="option-select" id="modeSelect">
+                            <option value="encode">Encode</option>
+                            <option value="decode">Decode</option>
+                        </select>
+                    </div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="livePreview" checked>
+                        Live Preview
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="autoDetect">
+                        Auto-detect Mode
+                    </label>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="process()">⚡ Process</button>
+                    <button class="btn btn-secondary" onclick="swapInputOutput()">🔄 Swap</button>
+                    <button class="btn btn-secondary" onclick="clearAll()">🗑️ Clear</button>
+                    <button class="btn btn-secondary" onclick="loadSample()">📄 Sample</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">📤 Output</div>
+                <div class="output-area" id="outputArea">Processed output will appear here...</div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="copyOutput()">📋 Copy Output</button>
+                    <button class="btn btn-secondary" onclick="downloadOutput()">💾 Download</button>
+                    <button class="btn btn-secondary" onclick="addToHistory()">📜 Save to History</button>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title" id="encoderTitle">Base64 Encoding</div>
+                    <div class="info-text" id="encoderInfo">
+                        Base64 is a binary-to-text encoding scheme that converts binary data into an ASCII string format. Commonly used for transmitting data over media designed for text.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="inputLength">0</div>
+                <div class="stat-label">Input Length</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="outputLength">0</div>
+                <div class="stat-label">Output Length</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="charCount">0</div>
+                <div class="stat-label">Characters</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="byteSize">0</div>
+                <div class="stat-label">Bytes</div>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px;">
+            <div class="panel-title">📜 History</div>
+            <div class="history-panel" id="historyPanel">
+                <div style="color: #64748b; text-align: center; padding: 20px;">No encoding history yet</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Action completed!</div>
+
+    <script>
+        let currentEncoder = 'base64';
+        let history = [];
+
+        const inputArea = document.getElementById('inputArea');
+        const outputArea = document.getElementById('outputArea');
+        const modeSelect = document.getElementById('modeSelect');
+        const livePreview = document.getElementById('livePreview');
+        const autoDetect = document.getElementById('autoDetect');
+
+        // Encoder info
+        const encoderInfo = {
+            base64: {
+                title: 'Base64 Encoding',
+                info: 'Base64 is a binary-to-text encoding scheme that converts binary data into an ASCII string format. Commonly used for transmitting data over media designed for text.'
+            },
+            url: {
+                title: 'URL Encoding',
+                info: 'URL encoding (percent-encoding) converts characters into a format that can be transmitted over the Internet. Spaces become %20, special characters become %XX.'
+            },
+            html: {
+                title: 'HTML Entity Encoding',
+                info: 'HTML entities encode special characters using &name; or &#code; format. Useful for displaying special characters in HTML documents safely.'
+            },
+            rot13: {
+                title: 'ROT13 Cipher',
+                info: 'ROT13 is a simple letter substitution cipher that replaces a letter with the 13th letter after it. A - N, B - O, etc. Applied twice returns original.'
+            },
+            hex: {
+                title: 'Hexadecimal Encoding',
+                info: 'Hex encoding converts each byte to its two-digit hexadecimal representation (00-FF). Common in debugging and low-level data representation.'
+            },
+            binary: {
+                title: 'Binary Encoding',
+                info: 'Binary encoding converts text to its binary (base-2) representation. Each character becomes 8 bits (e.g., A = 01000001).'
+            }
+        };
+
+        // Set encoder
+        function setEncoder(encoder) {
+            currentEncoder = encoder;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.encoder === encoder) {
+                    btn.classList.add('active');
+                }
+            });
+
+            document.getElementById('encoderTitle').textContent = encoderInfo[encoder].title;
+            document.getElementById('encoderInfo').textContent = encoderInfo[encoder].info;
+
+            if (livePreview.checked && inputArea.value) {
+                process();
+            }
+        }
+
+        // Process input
+        function process() {
+            const input = inputArea.value;
+            const mode = modeSelect.value;
+
+            if (!input) {
+                outputArea.textContent = 'Please enter some text to process.';
+                return;
+            }
+
+            try {
+                let result;
+                
+                switch (currentEncoder) {
+                    case 'base64':
+                        result = mode === 'encode' ? btoa(input) : atob(input);
+                        break;
+                    case 'url':
+                        result = mode === 'encode' ? encodeURIComponent(input) : decodeURIComponent(input);
+                        break;
+                    case 'html':
+                        result = mode === 'encode' ? encodeHtmlEntities(input) : decodeHtmlEntities(input);
+                        break;
+                    case 'rot13':
+                        result = rot13(input);
+                        break;
+                    case 'hex':
+                        result = mode === 'encode' ? textToHex(input) : hexToText(input);
+                        break;
+                    case 'binary':
+                        result = mode === 'encode' ? textToBinary(input) : binaryToText(input);
+                        break;
+                }
+
+                outputArea.textContent = result;
+                updateStats();
+            } catch (e) {
+                outputArea.textContent = `Error: ${e.message}`;
+            }
+        }
+
+        // HTML Entity encoding
+        function encodeHtmlEntities(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function decodeHtmlEntities(text) {
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = text;
+            return textarea.value;
+        }
+
+        // ROT13
+        function rot13(text) {
+            return text.replace(/[a-zA-Z]/g, char => {
+                const code = char.charCodeAt(0);
+                const base = code >= 97 ? 97 : 65;
+                return String.fromCharCode(((code - base + 13) % 26) + base);
+            });
+        }
+
+        // Hex encoding
+        function textToHex(text) {
+            return Array.from(text)
+                .map(char => char.charCodeAt(0).toString(16).padStart(2, '0'))
+                .join(' ');
+        }
+
+        function hexToText(hex) {
+            const hexArray = hex.replace(/\s/g, ' ').split(' ').filter(h => h);
+            return hexArray.map(h => String.fromCharCode(parseInt(h, 16))).join('');
+        }
+
+        // Binary encoding
+        function textToBinary(text) {
+            return Array.from(text)
+                .map(char => char.charCodeAt(0).toString(2).padStart(8, '0'))
+                .join(' ');
+        }
+
+        function binaryToText(binary) {
+            const binaryArray = binary.replace(/\s/g, ' ').split(' ').filter(b => b);
+            return binaryArray.map(b => String.fromCharCode(parseInt(b, 2))).join('');
+        }
+
+        // Update stats
+        function updateStats() {
+            const input = inputArea.value;
+            const output = outputArea.textContent;
+
+            document.getElementById('inputLength').textContent = input.length;
+            document.getElementById('outputLength').textContent = output.length;
+            document.getElementById('charCount').textContent = input.replace(/\s/g, '').length;
+            document.getElementById('byteSize').textContent = new Blob([input]).size;
+        }
+
+        // Swap input and output
+        function swapInputOutput() {
+            const temp = inputArea.value;
+            inputArea.value = outputArea.textContent;
+            outputArea.textContent = temp;
+            
+            // Toggle mode
+            modeSelect.value = modeSelect.value === 'encode' ? 'decode' : 'encode';
+            updateStats();
+        }
+
+        // Clear all
+        function clearAll() {
+            inputArea.value = '';
+            outputArea.textContent = 'Processed output will appear here...';
+            updateStats();
+        }
+
+        // Load sample
+        function loadSample() {
+            const samples = {
+                base64: 'Hello, World! This is a sample text for Base64 encoding.',
+                url: 'https://example.com/search?q=hello world&lang=en',
+                html: '<div class="test">Hello "World" & friends!</div>',
+                rot13: 'Hello, World! This is a sample text for ROT13 encoding.',
+                hex: 'Hello, World! This is a sample text for Hex encoding.',
+                binary: 'Hello, World! This is a sample text for Binary encoding.'
+            };
+
+            inputArea.value = samples[currentEncoder];
+            modeSelect.value = 'encode';
+            process();
+        }
+
+        // Copy output
+        function copyOutput() {
+            navigator.clipboard.writeText(outputArea.textContent).then(() => {
+                showToast('Output copied to clipboard!');
+            });
+        }
+
+        // Download output
+        function downloadOutput() {
+            const content = outputArea.textContent;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentEncoder}_output.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Output downloaded!');
+        }
+
+        // History
+        function addToHistory() {
+            const input = inputArea.value;
+            const output = outputArea.textContent;
+            const mode = modeSelect.value;
+
+            if (!input || !output || output.includes('Error:')) return;
+
+            history.unshift({
+                encoder: currentEncoder,
+                mode,
+                input: input.substring(0, 50),
+                output: output.substring(0, 50),
+                timestamp: new Date().toLocaleTimeString()
+            });
+
+            if (history.length > 10) history.pop();
+            renderHistory();
+            showToast('Saved to history!');
+        }
+
+        function renderHistory() {
+            const panel = document.getElementById('historyPanel');
+            panel.innerHTML = history.map((item, i) => `
+                <div class="history-item" onclick="loadFromHistory(${i})">
+                    <div>
+                        <div class="history-type">${item.encoder.toUpperCase()} - ${item.mode}</div>
+                        <div class="history-preview">${item.input}...</div>
+                    </div>
+                    <span style="color: #64748b; font-size: 11px;">${item.timestamp}</span>
+                </div>
+            `).join('');
+        }
+
+        function loadFromHistory(index) {
+            const item = history[index];
+            setEncoder(item.encoder);
+            modeSelect.value = item.mode;
+            process();
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Live preview
+        inputArea.addEventListener('input', () => {
+            if (livePreview.checked) {
+                process();
+            }
+            updateStats();
+        });
+
+        modeSelect.addEventListener('change', () => {
+            if (livePreview.checked) {
+                process();
+            }
+        });
+
+        // Initialize
+        updateStats();
+    </script>
+</body>
+</html>
